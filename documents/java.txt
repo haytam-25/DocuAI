@@ -1,0 +1,1 @@
+Java es un lenguaje de programacion de codigo compilado, para ejecutar codigo java hace falta tener instalado el jdk y jre.

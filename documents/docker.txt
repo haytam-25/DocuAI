@@ -1,0 +1,2 @@
+Un contenedor es un sistema dentro de una caja que pesa poco y comparte kernel con tu ordenador.
+Una imagen es la definicion del sistema con la que va funcionar el contenedor.
