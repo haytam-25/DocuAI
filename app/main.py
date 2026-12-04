@@ -25,11 +25,20 @@ app=FastAPI(
 def inicio():
     return {"message": "Bienvenido a DocuAI"}
 
-@app.get("/documents")
 
-def inicio():
+@app.get("/documents")
+def obtener_lista_documentos():
 
     lista = listar_documentos()
-
     return { "documents": lista }
 
+@app.get("/documents/{nombre}")
+
+def obtener_documento(nombre: str):
+
+    contenido=leer_documento(nombre)
+
+    return {
+        "nombre": nombre,
+        "contenido": contenido
+    }
