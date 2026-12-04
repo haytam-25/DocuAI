@@ -3,18 +3,18 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 ruta = BASE_DIR / "documents"
 
-def listar_documentos():
+def listar_documentos() -> list:
 
-    listadocumentos= []
+    lista_documentos= []
 
     for documemtos in ruta.iterdir():
 
         if(documemtos.is_file() and documemtos.suffix == ".txt" ):
-            listadocumentos.append(documemtos.name)
-    return listadocumentos
+            lista_documentos.append(documemtos.name)
+    return lista_documentos
 
 def leer_documento(nombre: str) -> str:
-  archivo = ruta / nombre
+  archivo = (ruta / nombre).resolve()
 
   try:
     return archivo.read_text(encoding="utf-8")
@@ -26,9 +26,6 @@ def leer_documento(nombre: str) -> str:
   except OSError as e:
     # OSError engloba errores de lectura/permisos (reemplaza al antiguo IOError)
     raise OSError(f"No se pudo leer el documento '{nombre}': {e}") from e
-  except Exception as e:
-     raise Exception(f"Ocurrio un error inesperado: {e}")
-
 
     # for documento in ruta.iterdir():
     #     if(documento.exists() and documento.is_file() and documento.name == nombre):
@@ -38,10 +35,10 @@ def leer_documento(nombre: str) -> str:
 
 def buscar_palabra(palabra : str):
 
-    listadocumentosconpalabras=[]
-    for documento in ruta.iterdir():
-        contenidoDocumento=documento.read_text()
-        if(palabra.lower() in contenidoDocumento.lower()):
-            listadocumentosconpalabras.append(documento.name)
+    lista_documentos_con_palabras=[]
+    for documento in listar_documentos():
+        contenido_documento=leer_documento(documento)
+        if(palabra.lower() in contenido_documento.lower()):
+            lista_documentos_con_palabras.append(documento.name)
 
-    return listadocumentosconpalabras
+    return lista_documentos_con_palabras
