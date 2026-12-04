@@ -11,7 +11,7 @@
 # print(buscar_palabra("contenedor"))
 
 
-from fastapi import FastAPI
+from fastapi import FastAPI,HTTPException
 from app.documents import listar_documentos,leer_documento,buscar_palabra
 
 
@@ -36,12 +36,32 @@ def obtener_lista_documentos():
 @app.get("/documents/{nombre}")
 def obtener_documento(nombre: str):
 
-    contenido=leer_documento(nombre)
+    try:
+        contenido = leer_documento(nombre)
+        return {
+            "nombre": nombre,
+            "contenido": contenido
+        }
 
-    return {
-        "nombre": nombre,
-        "contenido": contenido
-    }
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Nombre de archivo no permitido"
+        )
+
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Documento no encontrado"
+        )
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Error interno al leer el documento"
+        )
+
+    
 
 @app.get("/search")
 def busca_palabra(palabra:str):
