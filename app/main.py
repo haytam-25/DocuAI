@@ -32,8 +32,8 @@ def obtener_lista_documentos():
     lista = listar_documentos()
     return { "documents": lista }
 
-@app.get("/documents/{nombre}")
 
+@app.get("/documents/{nombre}")
 def obtener_documento(nombre: str):
 
     contenido=leer_documento(nombre)
@@ -41,4 +41,14 @@ def obtener_documento(nombre: str):
     return {
         "nombre": nombre,
         "contenido": contenido
+    }
+
+@app.get("/search")
+def busca_palabra(palabra:str):
+
+    resultados= buscar_palabra(palabra)
+
+    return{
+        "palabra": palabra,
+        "resultados": resultados
     }

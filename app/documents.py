@@ -39,6 +39,6 @@ def buscar_palabra(palabra : str):
     for documento in listar_documentos():
         contenido_documento=leer_documento(documento)
         if(palabra.lower() in contenido_documento.lower()):
-            lista_documentos_con_palabras.append(documento.name)
+            lista_documentos_con_palabras.append(documento)
 
     return lista_documentos_con_palabras
