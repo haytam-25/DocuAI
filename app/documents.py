@@ -17,13 +17,17 @@ def leer_documento(nombre: str) -> str:
   archivo = (DOCUMENTS_DIR / nombre).resolve()
 
   lista= listar_documento()
+
+  if(nombre not in lista): 
+    raise FileNotFoundError
   
   if (
-      nombre not in lista
-      or archivo.suffix != ".txt"
+      archivo.suffix != ".txt"
       or not archivo.is_relative_to(DOCUMENTS_DIR.resolve())
   ):
      raise ValueError(f"Documento no permitido: {nombre}")
+
+  
 
   try:
     return archivo.read_text(encoding="utf-8")
@@ -35,11 +39,6 @@ def leer_documento(nombre: str) -> str:
   except OSError as e:
     # OSError engloba errores de lectura/permisos (reemplaza al antiguo IOError)
     raise OSError(f"No se pudo leer el documento '{nombre}': {e}") from e
-
-    # for documento in ruta.iterdir():
-    #     if(documento.exists() and documento.is_file() and documento.name == nombre):
-    #         return documento.read_text()
-    # return "EL NOMBRE DEL DOCUMENTO NO EXISTE"
 
 
 def buscar_palabra(palabra : str):
