@@ -11,9 +11,9 @@
 # print(buscar_palabra("contenedor"))
 
 
-from fastapi import FastAPI,HTTPException
-from app.documents import listar_documentos,leer_documento,buscar_palabra
+from fastapi import FastAPI,HTTPException,Query
 
+from app.documents import listar_documento,leer_documento,buscar_palabra
 
 app=FastAPI(
     title="DocuAI",
@@ -29,7 +29,7 @@ def inicio():
 @app.get("/documents")
 def obtener_lista_documentos():
 
-    lista = listar_documentos()
+    lista = listar_documento()
     return { "documents": lista }
 
 
@@ -55,7 +55,7 @@ def obtener_documento(nombre: str):
             detail="Documento no encontrado"
         )
 
-    except Exception:
+    except OSError:
         raise HTTPException(
             status_code=500,
             detail="Error interno al leer el documento"
@@ -64,7 +64,7 @@ def obtener_documento(nombre: str):
     
 
 @app.get("/search")
-def busca_palabra(palabra:str):
+def busca_palabra(palabra:str = Query(min_length=1, max_length=200)):
 
     resultados= buscar_palabra(palabra)
 
