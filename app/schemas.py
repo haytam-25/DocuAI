@@ -16,3 +16,8 @@ class DocumentCreate(BaseModel):
 class DocumentResponse(BaseModel):
     nombre: str 
     contenido: str
+
+
+class DocumentUploadResponse(BaseModel):
+    nombre: str
+    tamaño: int

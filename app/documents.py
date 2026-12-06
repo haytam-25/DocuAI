@@ -3,6 +3,14 @@ import re
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DOCUMENTS_DIR = BASE_DIR / "documents"
+MAX_FILE_SIZE = 10 * 1024 * 1024
+
+class ExtensionNoPermitidaError(ValueError):
+    pass
+
+
+class ArchivoDemasiadoGrandeError(ValueError):
+    pass
 
 def listar_documento() -> list[str]:
 
@@ -69,7 +77,7 @@ def eliminar_documento_service(nombre: str) -> None:
 
 def validar_ruta_documento(nombre: str) -> Path:
 
-   patron=r"^[a-zA-Z0-9_-]+\.txt$"
+   patron=r"^[a-zA-Z0-9_-]+\.(txt|pdf)$"
 
    if not re.fullmatch(patron,nombre):
       raise ValueError("Formato del nombre no valido")
@@ -88,3 +96,33 @@ def validar_ruta_documento(nombre: str) -> Path:
    
    return archivo
 
+
+def guardar_archivo_service(nombre: str, contenido: bytes) -> None:
+
+   archivo =validar_ruta_documento(nombre)
+
+   if len(contenido) == 0:
+        raise ValueError("El archivo está vacio")
+
+   if len(contenido) > MAX_FILE_SIZE:
+        raise ArchivoDemasiadoGrandeError("El archivo supera los 10 MB")
+
+   if archivo.suffix == ".txt":
+        try:
+            contenido.decode("utf-8")
+        except UnicodeDecodeError as e:
+            raise ValueError("El archivo .txt no es utf-8 valido") from e
+
+   if archivo.suffix == ".pdf":
+        if not contenido.startswith(b"%PDF-"):
+            raise ValueError("Firma de archivo PDF no valida")
+
+   try:
+        with archivo.open("xb") as fichero:
+            fichero.write(contenido)
+   except FileExistsError as e:
+        raise FileExistsError("El archivo ya existe") from e
+   except OSError as e:
+        raise OSError("Error al guardar el archivo") from e
+
+   

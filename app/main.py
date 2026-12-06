@@ -130,5 +130,5 @@ def subir_archivos(archivo: UploadFile):
     return{
         "nombre": archivo.filename,
         "tipo": archivo.content_type,
-        "tamano": str(archivo.size)+" bytes"
+        "tamaño": str(archivo.size)+" bytes"
     }
