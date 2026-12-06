@@ -18,7 +18,7 @@ def listar_documento() -> list[str]:
 
     for documento in DOCUMENTS_DIR.iterdir():
 
-        if documento.is_file() and not documento.is_symlink() and documento.suffix == ".txt":
+        if documento.is_file() and not documento.is_symlink() and documento.suffix in (".txt",".pdf"):
             lista_documentos.append(documento.name)
     return lista_documentos
 
@@ -44,9 +44,10 @@ def buscar_palabra(palabra : str):
 
     lista_documentos_con_palabras=[]
     for documento in listar_documento():
-        contenido_documento=leer_documento(documento)
-        if(palabra.lower() in contenido_documento.lower()):
-            lista_documentos_con_palabras.append(documento)
+        if Path(documento).suffix == ".txt":
+           contenido_documento=leer_documento(documento)
+           if(palabra.lower() in contenido_documento.lower()):
+              lista_documentos_con_palabras.append(documento)
 
     return lista_documentos_con_palabras
 
@@ -70,9 +71,6 @@ def crear_documento_service(nombre: str, contenido: str) -> None:
 def eliminar_documento_service(nombre: str) -> None:
    
    archivo=validar_ruta_documento(nombre)
-
-   if archivo.suffix != ".txt":
-      raise ValueError("Esta operación solo admite archivos .txt")
 
    try:
       archivo.unlink()
