@@ -11,7 +11,7 @@
 # print(buscar_palabra("contenedor"))
 
 
-from fastapi import FastAPI,HTTPException,Query,status
+from fastapi import FastAPI,HTTPException,Query,status,UploadFile
 
 from app.schemas import DocumentCreate, DocumentResponse
 
@@ -102,9 +102,8 @@ def crear_documento(request: DocumentCreate):
 
 from app.documents import eliminar_documento_service
 
-@app.delete("/documents/{nombre}", 
-            status_code=status.HTTP_204_NO_CONTENT
-            )
+@app.delete("/documents/{nombre}",
+            status_code=status.HTTP_204_NO_CONTENT)
 def eliminar_archivo(nombre:str):
 
     try:
@@ -125,3 +124,11 @@ def eliminar_archivo(nombre:str):
             detail="Error interno al eliminar el documento"
         )
 
+@app.post("/documents/upload")
+def subir_archivos(archivo: UploadFile):
+
+    return{
+        "nombre": archivo.filename,
+        "tipo": archivo.content_type,
+        "tamano": str(archivo.size)+" bytes"
+    }
