@@ -11,9 +11,11 @@
 # print(buscar_palabra("contenedor"))
 
 
-from fastapi import FastAPI,HTTPException,Query
+from fastapi import FastAPI,HTTPException,Query,status
 
-from app.documents import listar_documento,leer_documento,buscar_palabra
+from app.schemas import DocumentCreate, DocumentResponse
+
+from app.documents import listar_documento,leer_documento,buscar_palabra,crear_documento_service
 
 app=FastAPI(
     title="DocuAI",
@@ -72,3 +74,29 @@ def busca_palabra(palabra:str = Query(min_length=1, max_length=200)):
         "palabra": palabra,
         "resultados": resultados
     }
+
+
+@app.post("/documents",
+          response_model=DocumentResponse,
+          status_code=status.HTTP_201_CREATED
+          )
+def crear_documento(request: DocumentCreate):
+    try:
+        crear_documento_service(request.nombre,request.contenido)
+        return request
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+    except FileExistsError as e:
+        raise HTTPException(
+            status_code=409,
+            detail=str(e)
+        )
+    except OSError:
+        raise HTTPException(
+            status_code=500,
+            detail="Error interno al guardar"
+        )
+    

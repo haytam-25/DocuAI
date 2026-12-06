@@ -53,7 +53,7 @@ def buscar_palabra(palabra : str):
     return lista_documentos_con_palabras
 
 
-def crear_documento(nombre: str, contenido: str) -> None:
+def crear_documento_service(nombre: str, contenido: str) -> None:
 
    patron=r"^[a-zA-Z0-9_-]+\.txt$"
 
@@ -70,7 +70,7 @@ def crear_documento(nombre: str, contenido: str) -> None:
    try:
       with archivo.open("x",encoding="utf-8") as fichero:
          fichero.write(contenido)
-   except FileExistsError as e:
+   except FileExistsError:
       raise FileExistsError("El archivo ya existe")
    except OSError:
       raise OSError("Error al guardar")
