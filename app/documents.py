@@ -8,27 +8,15 @@ def listar_documento() -> list[str]:
 
     lista_documentos= []
 
-    for documemtos in DOCUMENTS_DIR.iterdir():
+    for documento in DOCUMENTS_DIR.iterdir():
 
-        if(documemtos.is_file() and documemtos.suffix == ".txt" ):
-            lista_documentos.append(documemtos.name)
+        if documento.is_file() and not documento.is_symlink() and documento.suffix == ".txt":
+            lista_documentos.append(documento.name)
     return lista_documentos
 
 def leer_documento(nombre: str) -> str:
-  archivo = (DOCUMENTS_DIR / nombre).resolve()
 
-  lista= listar_documento()
-
-  if(nombre not in lista): 
-    raise FileNotFoundError
-  
-  if (
-      archivo.suffix != ".txt"
-      or not archivo.is_relative_to(DOCUMENTS_DIR.resolve())
-  ):
-     raise ValueError(f"Documento no permitido: {nombre}")
-
-  
+  archivo=validar_ruta_documento(nombre)
 
   try:
     return archivo.read_text(encoding="utf-8")
@@ -54,41 +42,22 @@ def buscar_palabra(palabra : str):
 
 
 def crear_documento_service(nombre: str, contenido: str) -> None:
+    
+   archivo=validar_ruta_documento(nombre)
 
-   patron=r"^[a-zA-Z0-9_-]+\.txt$"
-
-   if not re.fullmatch(patron,nombre):
-      raise ValueError("Formato del nombre no valido")
-
-   RUTA_GUARDADO=DOCUMENTS_DIR.resolve()
-   archivo=(RUTA_GUARDADO/nombre).resolve()
-
-   if not archivo.is_relative_to(RUTA_GUARDADO):
-      raise ValueError("Accediendo fuera del directorio permitido")
-
-   
    try:
       with archivo.open("x",encoding="utf-8") as fichero:
          fichero.write(contenido)
-   except FileExistsError:
-      raise FileExistsError("El archivo ya existe")
-   except OSError:
-      raise OSError("Error al guardar")
+   except FileExistsError as e:
+      raise FileExistsError("El archivo ya existe") from e
+   except OSError as e:
+      raise OSError("Error al guardar") from e
    
 
 
 def eliminar_documento_service(nombre: str) -> None:
    
-   patron=r"^[a-zA-Z0-9_-]+\.txt$"
-   
-   if not re.fullmatch(patron,nombre):
-      raise ValueError("Formato del nombre no valido")
-   
-   RUTA_GUARDADO=DOCUMENTS_DIR.resolve()
-   archivo=(RUTA_GUARDADO/nombre).resolve()
-   
-   if not archivo.is_relative_to(RUTA_GUARDADO):
-      raise ValueError("Accediendo fuera del directorio permitido")
+   archivo=validar_ruta_documento(nombre)
 
    try:
       archivo.unlink()
@@ -97,4 +66,25 @@ def eliminar_documento_service(nombre: str) -> None:
    except OSError as e:
       raise OSError("Error al eliminar el archivo") from e
    
+
+def validar_ruta_documento(nombre: str) -> Path:
+
+   patron=r"^[a-zA-Z0-9_-]+\.txt$"
+
+   if not re.fullmatch(patron,nombre):
+      raise ValueError("Formato del nombre no valido")
    
+   RUTA_GUARDADO=DOCUMENTS_DIR.resolve()
+   archivo_sin_resolver=RUTA_GUARDADO/nombre
+
+   if archivo_sin_resolver.is_symlink(): # preguntamos si es un enlace simbolico para no comprometer .env
+        raise ValueError("No se permiten enlaces simbólicos")
+
+    # Resolver la ruta real y verificar que no escape del directorio base
+   archivo = archivo_sin_resolver.resolve()
+
+   if not archivo.is_relative_to(RUTA_GUARDADO):
+        raise ValueError("Accediendo fuera del directorio permitido")
+   
+   return archivo
+
