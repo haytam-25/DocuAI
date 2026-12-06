@@ -75,4 +75,26 @@ def crear_documento_service(nombre: str, contenido: str) -> None:
    except OSError:
       raise OSError("Error al guardar")
    
+
+
+def eliminar_documento(nombre: str) -> None:
+   
+   patron=r"^[a-zA-Z0-9_-]+\.txt$"
+   
+   if not re.fullmatch(patron,nombre):
+      raise ValueError("Formato del nombre no valido")
+   
+   RUTA_GUARDADO=DOCUMENTS_DIR.resolve()
+   archivo=(RUTA_GUARDADO/nombre).resolve()
+   
+   if not archivo.is_relative_to(RUTA_GUARDADO):
+      raise ValueError("Accediendo fuera del directorio permitido")
+
+   try:
+      archivo.unlink()
+   except FileNotFoundError as e:
+      raise FileNotFoundError("El nombre del archivo no existe") from e
+   except OSError as e:
+      raise OSError("Error al eliminar el archivo") from e
+   
    
