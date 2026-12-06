@@ -77,7 +77,7 @@ def crear_documento_service(nombre: str, contenido: str) -> None:
    
 
 
-def eliminar_documento(nombre: str) -> None:
+def eliminar_documento_service(nombre: str) -> None:
    
    patron=r"^[a-zA-Z0-9_-]+\.txt$"
    

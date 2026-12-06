@@ -99,4 +99,29 @@ def crear_documento(request: DocumentCreate):
             status_code=500,
             detail="Error interno al guardar"
         )
-    
+
+from app.documents import eliminar_documento_service
+
+@app.delete("/documents/{nombre}", 
+            status_code=status.HTTP_204_NO_CONTENT
+            )
+def eliminar_archivo(nombre:str):
+
+    try:
+        eliminar_documento_service(nombre)
+    except FileNotFoundError as e:
+        raise HTTPException(
+            status_code=404,
+            detail=str(e)
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+    except OSError as e:
+        raise HTTPException(
+            status_code=500,
+            detail="Error interno al eliminar el documento"
+        )
+
