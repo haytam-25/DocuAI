@@ -11,11 +11,13 @@
 # print(buscar_palabra("contenedor"))
 
 
-from fastapi import FastAPI,HTTPException,Query,status,UploadFile
+from fastapi import FastAPI,HTTPException,Query,status,UploadFile,File
 
-from app.schemas import DocumentCreate, DocumentResponse
+from app.schemas import DocumentCreate, DocumentResponse, DocumentUploadResponse
 
-from app.documents import listar_documento,leer_documento,buscar_palabra,crear_documento_service
+from app.documents import (listar_documento,leer_documento,buscar_palabra,crear_documento_service,
+                           guardar_archivo_service,ArchivoDemasiadoGrandeError,
+                           ExtensionNoPermitidaError,)
 
 app=FastAPI(
     title="DocuAI",
@@ -124,11 +126,47 @@ def eliminar_archivo(nombre:str):
             detail="Error interno al eliminar el documento"
         )
 
-@app.post("/documents/upload")
-def subir_archivos(archivo: UploadFile):
+@app.post("/documents/upload",
+          response_model=DocumentUploadResponse,
+          status_code=status.HTTP_201_CREATED)
 
-    return{
-        "nombre": archivo.filename,
-        "tipo": archivo.content_type,
-        "tamaño": str(archivo.size)+" bytes"
-    }
+async def subir_archivos(archivo: UploadFile = File(...)):
+    if not archivo.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Nombre de archivo no valido"
+        )
+
+    contenido= await archivo.read()
+
+    try:
+        guardar_archivo_service(archivo.filename,contenido)
+        return DocumentUploadResponse(
+            nombre=archivo.filename,
+            tamaño=len(contenido)
+        )
+    except ExtensionNoPermitidaError as e:
+        raise HTTPException(
+            status_code=415,
+            detail=str(e)
+        )
+    except ArchivoDemasiadoGrandeError as e:
+        raise HTTPException(
+            status_code=413,
+            detail=str(e)
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+    except FileExistsError as e:
+        raise HTTPException(
+            status_code=409,
+            detail=str(e)
+        )
+    except OSError:
+        raise HTTPException(
+            status_code=500,
+            detail="Error interno al guardar"
+        )

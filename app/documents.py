@@ -25,6 +25,8 @@ def listar_documento() -> list[str]:
 def leer_documento(nombre: str) -> str:
 
   archivo=validar_ruta_documento(nombre)
+  if archivo.suffix != ".txt":
+     raise ValueError("Esta operación solo admite archivos .txt")
 
   try:
     return archivo.read_text(encoding="utf-8")
@@ -52,6 +54,8 @@ def buscar_palabra(palabra : str):
 def crear_documento_service(nombre: str, contenido: str) -> None:
     
    archivo=validar_ruta_documento(nombre)
+   if archivo.suffix != ".txt":
+      raise ValueError("Esta operación solo admite archivos .txt")
 
    try:
       with archivo.open("x",encoding="utf-8") as fichero:
@@ -67,6 +71,9 @@ def eliminar_documento_service(nombre: str) -> None:
    
    archivo=validar_ruta_documento(nombre)
 
+   if archivo.suffix != ".txt":
+      raise ValueError("Esta operación solo admite archivos .txt")
+
    try:
       archivo.unlink()
    except FileNotFoundError as e:
@@ -78,6 +85,10 @@ def eliminar_documento_service(nombre: str) -> None:
 def validar_ruta_documento(nombre: str) -> Path:
 
    patron=r"^[a-zA-Z0-9_-]+\.(txt|pdf)$"
+
+   sufijo = Path(nombre).suffix
+   if sufijo and sufijo not in (".txt", ".pdf"):
+      raise ExtensionNoPermitidaError("Extensión no permitida")
 
    if not re.fullmatch(patron,nombre):
       raise ValueError("Formato del nombre no valido")
@@ -102,20 +113,20 @@ def guardar_archivo_service(nombre: str, contenido: bytes) -> None:
    archivo =validar_ruta_documento(nombre)
 
    if len(contenido) == 0:
-        raise ValueError("El archivo está vacio")
+      raise ValueError("El archivo está vacio")
 
    if len(contenido) > MAX_FILE_SIZE:
-        raise ArchivoDemasiadoGrandeError("El archivo supera los 10 MB")
+      raise ArchivoDemasiadoGrandeError("El archivo supera los 10 MB")
 
    if archivo.suffix == ".txt":
-        try:
-            contenido.decode("utf-8")
-        except UnicodeDecodeError as e:
-            raise ValueError("El archivo .txt no es utf-8 valido") from e
+      try:
+         contenido.decode("utf-8")
+      except UnicodeDecodeError as e:
+         raise ValueError("El archivo .txt no es utf-8 valido") from e
 
    if archivo.suffix == ".pdf":
-        if not contenido.startswith(b"%PDF-"):
-            raise ValueError("Firma de archivo PDF no valida")
+      if not contenido.startswith(b"%PDF-"):
+         raise ValueError("Firma de archivo PDF no valida")
 
    try:
         with archivo.open("xb") as fichero:
