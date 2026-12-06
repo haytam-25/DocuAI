@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DOCUMENTS_DIR = BASE_DIR / "documents"
@@ -50,3 +51,28 @@ def buscar_palabra(palabra : str):
             lista_documentos_con_palabras.append(documento)
 
     return lista_documentos_con_palabras
+
+
+def crear_documento(nombre: str, contenido: str) -> None:
+
+   patron=r"^[a-zA-Z0-9_-]+\.txt$"
+
+   if not re.fullmatch(patron,nombre):
+      raise ValueError("Formato del nombre no valido")
+
+   RUTA_GUARDADO=DOCUMENTS_DIR.resolve()
+   archivo=(RUTA_GUARDADO/nombre).resolve()
+
+   if not archivo.is_relative_to(RUTA_GUARDADO):
+      raise ValueError("Accediendo fuera del directorio permitido")
+
+   
+   try:
+      with archivo.open("x",encoding="utf-8") as fichero:
+         fichero.write(contenido)
+   except FileExistsError as e:
+      raise FileExistsError("El archivo ya existe")
+   except OSError:
+      raise OSError("Error al guardar")
+   
+   
