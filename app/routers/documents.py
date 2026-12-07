@@ -1,0 +1,145 @@
+from app.services.documents import (listar_documento,leer_documento,crear_documento_service,
+                           guardar_archivo_service,ArchivoDemasiadoGrandeError,
+                           ExtensionNoPermitidaError)
+
+from app.schemas import DocumentCreate, DocumentResponse, DocumentUploadResponse
+
+from fastapi import FastAPI,HTTPException,status,UploadFile,File
+
+
+from fastapi import APIRouter
+
+router= APIRouter(
+    prefix="/documents",
+    tags=["Documentos"]
+)
+
+
+@router.get("/documents")
+def obtener_lista_documentos():
+
+    lista = listar_documento()
+    return { "documents": lista }
+
+
+@router.get("/documents/{nombre}")
+def obtener_documento(nombre: str):
+
+    try:
+        contenido = leer_documento(nombre)
+        return {
+            "nombre": nombre,
+            "contenido": contenido
+        }
+
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail="Nombre de archivo no permitido"
+        )
+
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=404,
+            detail="Documento no encontrado"
+        )
+
+    except OSError:
+        raise HTTPException(
+            status_code=500,
+            detail="Error interno al leer el documento"
+        )
+
+
+@router.post("/documents",
+          response_model=DocumentResponse,
+          status_code=status.HTTP_201_CREATED
+          )
+def crear_documento(request: DocumentCreate):
+    try:
+        crear_documento_service(request.nombre,request.contenido)
+        return request
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+    except FileExistsError as e:
+        raise HTTPException(
+            status_code=409,
+            detail=str(e)
+        )
+    except OSError:
+        raise HTTPException(
+            status_code=500,
+            detail="Error interno al guardar"
+        )
+
+from app.services.documents import eliminar_documento_service
+
+@router.delete("/documents/{nombre}",
+            status_code=status.HTTP_204_NO_CONTENT)
+def eliminar_archivo(nombre:str):
+
+    try:
+        eliminar_documento_service(nombre)
+    except FileNotFoundError as e:
+        raise HTTPException(
+            status_code=404,
+            detail=str(e)
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+    except OSError as e:
+        raise HTTPException(
+            status_code=500,
+            detail="Error interno al eliminar el documento"
+        )
+
+@router.post("/documents/upload",
+          response_model=DocumentUploadResponse,
+          status_code=status.HTTP_201_CREATED)
+
+async def subir_archivos(archivo: UploadFile = File(...)):
+    if not archivo.filename:
+        raise HTTPException(
+            status_code=400,
+            detail="Nombre de archivo no valido"
+        )
+
+    contenido= await archivo.read()
+
+    try:
+        guardar_archivo_service(archivo.filename,contenido)
+        return DocumentUploadResponse(
+            nombre=archivo.filename,
+            tamaño=len(contenido)
+        )
+    except ExtensionNoPermitidaError as e:
+        raise HTTPException(
+            status_code=415,
+            detail=str(e)
+        )
+    except ArchivoDemasiadoGrandeError as e:
+        raise HTTPException(
+            status_code=413,
+            detail=str(e)
+        )
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        )
+    except FileExistsError as e:
+        raise HTTPException(
+            status_code=409,
+            detail=str(e)
+        )
+    except OSError:
+        raise HTTPException(
+            status_code=500,
+            detail="Error interno al guardar"
+        )
