@@ -1,6 +1,8 @@
 from pathlib import Path
 import re
 
+import logging
+
 from app.config import DOCUMENTS_DIR, EXTENSIONES_PERMITIDAS,MAX_FILE_SIZE
 
 
@@ -11,6 +13,10 @@ class ExtensionNoPermitidaError(ValueError):
 
 class ArchivoDemasiadoGrandeError(ValueError):
     pass
+
+
+logger=logging.getLogger(__name__)
+
 
 def listar_documento() -> list[str]:
 
@@ -37,6 +43,7 @@ def leer_documento(nombre: str) -> str:
     ) from e
   except OSError as e:
     # OSError engloba errores de lectura/permisos (reemplaza al antiguo IOError)
+    logger.exception("Error inesperado de disco al procesar '%s'", nombre)
     raise OSError(f"No se pudo leer el documento '{nombre}': {e}") from e
 
 
@@ -61,9 +68,12 @@ def crear_documento_service(nombre: str, contenido: str) -> None:
    try:
       with archivo.open("x",encoding="utf-8") as fichero:
          fichero.write(contenido)
+         logger.info("Documento creado")
+
    except FileExistsError as e:
       raise FileExistsError("El archivo ya existe") from e
    except OSError as e:
+      logger.exception("Error inesperado de disco al procesar '%s'", nombre)
       raise OSError("Error al guardar") from e
    
 
@@ -74,9 +84,11 @@ def eliminar_documento_service(nombre: str) -> None:
 
    try:
       archivo.unlink()
+      logger.info("Archivo eliminado")
    except FileNotFoundError as e:
       raise FileNotFoundError("El nombre del archivo no existe") from e
    except OSError as e:
+      logger.exception("Error inesperado de disco al procesar '%s'", nombre)
       raise OSError("Error al eliminar el archivo") from e
    
 
@@ -129,9 +141,11 @@ def guardar_archivo_service(nombre: str, contenido: bytes) -> None:
    try:
         with archivo.open("xb") as fichero:
             fichero.write(contenido)
+            logger.info("Archivo subido")
    except FileExistsError as e:
         raise FileExistsError("El archivo ya existe") from e
    except OSError as e:
+        logger.exception("Error inesperado de disco al procesar '%s'", nombre)
         raise OSError("Error al guardar el archivo") from e
 
    

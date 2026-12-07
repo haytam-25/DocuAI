@@ -4,6 +4,12 @@ from app.services.documents import buscar_palabra
 
 from app.routers.documents import router
 
+import logging
+
+logging.basicConfig(level=logging.INFO)
+
+
+
 app=FastAPI(
     title="DocuAI",
     description="asistente documental con inteligencia artificial",
