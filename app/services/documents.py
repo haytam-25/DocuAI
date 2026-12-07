@@ -41,6 +41,9 @@ def leer_documento(nombre: str) -> str:
     raise FileNotFoundError(
         f"El documento '{nombre}' no existe"
     ) from e
+  except UnicodeDecodeError as e:
+      logger.exception("Error de codificación del documento")
+      raise OSError("No se pudo leer el contenido") from e
   except OSError as e:
     # OSError engloba errores de lectura/permisos (reemplaza al antiguo IOError)
     logger.exception("Error inesperado de disco al procesar '%s'", nombre)
@@ -114,6 +117,9 @@ def validar_ruta_documento(nombre: str) -> Path:
 
    if not archivo.is_relative_to(RUTA_GUARDADO):
         raise ValueError("Accediendo fuera del directorio permitido")
+
+   if archivo.is_dir():
+      raise ValueError("La ruta no corresponde a un archivo")
    
    return archivo
 

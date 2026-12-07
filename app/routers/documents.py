@@ -1,3 +1,4 @@
+from app.config import MAX_FILE_SIZE
 from app.services.documents import (listar_documento,leer_documento,crear_documento_service,
                            guardar_archivo_service,ArchivoDemasiadoGrandeError,
                            ExtensionNoPermitidaError)
@@ -15,14 +16,14 @@ router= APIRouter(
 )
 
 
-@router.get("/documents")
+@router.get("")
 def obtener_lista_documentos():
 
     lista = listar_documento()
     return { "documents": lista }
 
 
-@router.get("/documents/{nombre}")
+@router.get("/{nombre}")
 def obtener_documento(nombre: str):
 
     try:
@@ -51,7 +52,7 @@ def obtener_documento(nombre: str):
         )
 
 
-@router.post("/documents",
+@router.post("",
           response_model=DocumentResponse,
           status_code=status.HTTP_201_CREATED
           )
@@ -77,7 +78,7 @@ def crear_documento(request: DocumentCreate):
 
 from app.services.documents import eliminar_documento_service
 
-@router.delete("/documents/{nombre}",
+@router.delete("/{nombre}",
             status_code=status.HTTP_204_NO_CONTENT)
 def eliminar_archivo(nombre:str):
 
@@ -99,7 +100,7 @@ def eliminar_archivo(nombre:str):
             detail="Error interno al eliminar el documento"
         )
 
-@router.post("/documents/upload",
+@router.post("/upload",
           response_model=DocumentUploadResponse,
           status_code=status.HTTP_201_CREATED)
 
@@ -110,7 +111,7 @@ async def subir_archivos(archivo: UploadFile = File(...)):
             detail="Nombre de archivo no valido"
         )
 
-    contenido= await archivo.read()
+    contenido= await archivo.read(MAX_FILE_SIZE + 1)
 
     try:
         guardar_archivo_service(archivo.filename,contenido)
