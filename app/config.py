@@ -1,0 +1,12 @@
+import os
+from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+APP_NAME = os.getenv("APP_NAME", "DocuAI")
+DOCUMENTS_DIR = BASE_DIR / "documents"
+MAX_FILE_SIZE = int(os.getenv("MAX_FILE_SIZE", 10 * 1024 * 1024))
+EXTENSIONES_PERMITIDAS = (".txt", ".pdf")

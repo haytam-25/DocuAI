@@ -1,9 +1,9 @@
 from pathlib import Path
 import re
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-DOCUMENTS_DIR = BASE_DIR / "documents"
-MAX_FILE_SIZE = 10 * 1024 * 1024
+from app.config import DOCUMENTS_DIR, EXTENSIONES_PERMITIDAS,MAX_FILE_SIZE
+
+
 
 class ExtensionNoPermitidaError(ValueError):
     pass
@@ -18,7 +18,7 @@ def listar_documento() -> list[str]:
 
     for documento in DOCUMENTS_DIR.iterdir():
 
-        if documento.is_file() and not documento.is_symlink() and documento.suffix in (".txt",".pdf"):
+        if documento.is_file() and not documento.is_symlink() and documento.suffix in EXTENSIONES_PERMITIDAS:
             lista_documentos.append(documento.name)
     return lista_documentos
 
@@ -85,7 +85,7 @@ def validar_ruta_documento(nombre: str) -> Path:
    patron=r"^[a-zA-Z0-9_-]+\.(txt|pdf)$"
 
    sufijo = Path(nombre).suffix
-   if sufijo and sufijo not in (".txt", ".pdf"):
+   if sufijo and sufijo not in EXTENSIONES_PERMITIDAS:
       raise ExtensionNoPermitidaError("Extensión no permitida")
 
    if not re.fullmatch(patron,nombre):
