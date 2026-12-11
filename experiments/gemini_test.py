@@ -21,7 +21,7 @@ client= genai.Client(api_key=apikey)
 
 prompt=""
 
-while prompt!="salir":
+while prompt.strip().lower()!="salir":
 
     prompt=str(input("Dime tu pregunta a la IA de Gemini"))
 
