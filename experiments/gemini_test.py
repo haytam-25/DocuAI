@@ -25,6 +25,8 @@ while prompt!="salir":
 
     prompt=str(input("Dime tu pregunta a la IA de Gemini"))
 
+    if prompt.strip().lower() == "salir":
+        break
 
     interaccion= client.interactions.create(
         model=model_ai,
