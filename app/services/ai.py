@@ -25,12 +25,14 @@ def generar_respuesta(pregunta:str) -> str:
 
         respuesta = interaction.output_text
 
-        if respuesta == None or respuesta.strip() =="":
-            raise GeminiServiceError("Error en la respuesta")
+        if not respuesta or not respuesta.strip():
+            raise GeminiServiceError("Error en la respuesta de la IA")
         
         return respuesta
+    except GeminiServiceError :
+        raise 
     except errors.APIError as e:
-        raise GeminiServiceError("Error consultando la API", e.code)
-    except:
-        raise GeminiServiceError("Ocurrio un error")
+        raise GeminiServiceError(f"Error de la API ({e.code}): {e.message}") from e
+    except Exception as e :
+        raise GeminiServiceError(f"Ocurrio un error al consultar la IA: {e}") from e
     
