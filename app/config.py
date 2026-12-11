@@ -10,3 +10,6 @@ APP_NAME = os.getenv("APP_NAME", "DocuAI")
 DOCUMENTS_DIR = BASE_DIR / "documents"
 MAX_FILE_SIZE = int(os.getenv("MAX_FILE_SIZE", 10 * 1024 * 1024))
 EXTENSIONES_PERMITIDAS = (".txt", ".pdf")
+
+GEMINI_API_KEY=os.getenv("GEMINI_API_KEY")
+GEMINI_MODEL=os.getenv("GEMINI_MODEL")
