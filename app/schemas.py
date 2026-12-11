@@ -1,4 +1,6 @@
-from pydantic import BaseModel,Field,field_validator
+from typing import Annotated
+
+from pydantic import BaseModel,Field, StringConstraints,field_validator
 
 class DocumentCreate(BaseModel):
     nombre: str = Field(min_length=5, max_length=100)
@@ -21,3 +23,21 @@ class DocumentResponse(BaseModel):
 class DocumentUploadResponse(BaseModel):
     nombre: str
     tamaño: int
+
+# esto hace que solo se permita este tipo de valores
+
+Pregunta = Annotated[ 
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=2000
+    )
+]
+
+class AIRequest(BaseModel):
+    pregunta:Pregunta
+
+class AIResponse(BaseModel):
+    respuesta:str
+    pregunta:str
