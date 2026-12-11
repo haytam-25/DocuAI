@@ -27,9 +27,14 @@ def inicio():
 @app.get("/search")
 def busca_palabra(palabra:str = Query(min_length=1, max_length=200)):
 
-    resultados= buscar_palabra(palabra)
-
-    return{
-        "palabra": palabra,
-        "resultados": resultados
-    }
+    try:
+        resultados= buscar_palabra(palabra)
+        return{
+            "palabra": palabra,
+            "resultados": resultados
+        }
+    except OSError:
+        raise HTTPException(
+            status_code=500,
+            detail="Error al busacar la palabra"
+        )
