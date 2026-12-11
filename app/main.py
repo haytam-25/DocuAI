@@ -1,5 +1,6 @@
 from fastapi import FastAPI,HTTPException,Query,status,UploadFile,File
 
+from app.config import APP_NAME
 from app.services.documents import buscar_palabra
 
 from app.routers.documents import router
@@ -11,7 +12,7 @@ logging.basicConfig(level=logging.INFO)
 
 
 app=FastAPI(
-    title="DocuAI",
+    title=APP_NAME,
     description="asistente documental con inteligencia artificial",
     version="0.1.0"
 )
