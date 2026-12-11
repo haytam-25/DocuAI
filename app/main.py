@@ -3,7 +3,7 @@ from fastapi import FastAPI,HTTPException,Query,status,UploadFile,File
 from app.config import APP_NAME
 from app.services.documents import buscar_palabra
 
-from app.routers.documents import router
+from app.routers import documents,ai
 
 import logging
 
@@ -17,7 +17,8 @@ app=FastAPI(
     version="0.1.0"
 )
 
-app.include_router(router)
+app.include_router(documents.router)
+app.include_router(ai.router)
 
 @app.get("/")
 def inicio():
