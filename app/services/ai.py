@@ -10,9 +10,6 @@ class GeminiServiceError(Exception):
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 
-def saludar(nombre: str) -> str:
-    return f"Hola, {nombre}"
-
 def generar_respuesta(pregunta:str) -> str:
 
     try:
@@ -29,10 +26,8 @@ def generar_respuesta(pregunta:str) -> str:
             raise GeminiServiceError("Error en la respuesta de la IA")
         
         return respuesta
-    except GeminiServiceError :
-        raise 
     except errors.APIError as e:
-        raise GeminiServiceError(f"Error de la API ({e.code}): {e.message}") from e
+        raise GeminiServiceError(f"Error de la API ({e.code})") from e
     except Exception as e :
         raise GeminiServiceError(f"Ocurrio un error al consultar la IA: {e}") from e
     

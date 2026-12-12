@@ -13,3 +13,6 @@ EXTENSIONES_PERMITIDAS = (".txt", ".pdf")
 
 GEMINI_API_KEY=os.getenv("GEMINI_API_KEY")
 GEMINI_MODEL=os.getenv("GEMINI_MODEL")
+
+if not GEMINI_API_KEY or not GEMINI_MODEL:
+    raise ValueError("Falta la configuración de Gemini")
