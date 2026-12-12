@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from google import genai
-from experiments.config import GEMINI_API_KEY, GEMINI_MODEL
+from app.config import GEMINI_API_KEY, GEMINI_MODEL
 
 class Producto(BaseModel):
     nombre:str
@@ -17,6 +17,7 @@ entrada="El monitor Samsung cuesta 239 euros,tiene 27 pulgadas y utiliza tecnolo
 interaction=cliente.interactions.create(
     model=GEMINI_MODEL,
     input=entrada,
+    store=False,
     response_format={
         "type": "text",
         "mime_type": "application/json",

@@ -7,7 +7,7 @@ load_dotenv()
 apikey= os.getenv("GEMINI_API_KEY")
 model_ai=os.getenv("GEMINI_MODEL")
 
-if not apikey and not model_ai:
+if not apikey or not model_ai:
     raise ValueError("No existe")
 else:
     print("APIKEY Y MODELO CARGADOS")
