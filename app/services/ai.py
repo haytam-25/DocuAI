@@ -18,14 +18,23 @@ No inventes datos
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 
-def generar_respuesta(pregunta:str) -> str:
+def generar_respuesta(pregunta:str ,contexto:str | None = None) -> str:
 
     try:
+        if contexto and contexto.strip():
+            prompt=f"""
+                Responde a la pregunta basándote EXCLUSIVAMENTE en el siguiente contexto.
+                Si el contexto es insuficiente o no contiene la respuesta,
+                indica claramente que no hay información suficiente en el contexto y no inventes datos.
+            Contexto: {contexto}
+            Pregunta: {pregunta}
+            """         
+        prompt = f"{pregunta}"
 
         interaction=client.interactions.create(
             model=GEMINI_MODEL,
             system_instruction=SYSTEM_INSTRUCTION,
-            input=pregunta,
+            input=prompt,
             store=False,                 # esto hace que no recuerde lo anterior (no tenga memoroia)
             generation_config={
                 "max_output_tokens": 1024
@@ -42,4 +51,9 @@ def generar_respuesta(pregunta:str) -> str:
         raise GeminiServiceError(f"Error de la API ({e.code})") from e
     except Exception as e :
         raise GeminiServiceError(f"Ocurrio un error al consultar la IA: {e}") from e
-    
+
+
+
+
+
+   
