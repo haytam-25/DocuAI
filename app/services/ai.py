@@ -7,6 +7,14 @@ from google.genai import errors
 class GeminiServiceError(Exception):
     pass
 
+SYSTEM_INSTRUCTION=f""" 
+INSTRUCCIONES:
+Te llamas {APP_NAME} y eres un asistente documental.
+Siempre tienes que responder en español utilizando respuestas claras y concisas.
+Si no tienes la informacion, no la inventes y avisa de que no la tienes.
+No inventes datos
+"""
+
 client = genai.Client(api_key=GEMINI_API_KEY)
 
 
@@ -16,8 +24,12 @@ def generar_respuesta(pregunta:str) -> str:
 
         interaction=client.interactions.create(
             model=GEMINI_MODEL,
+            system_instruction=SYSTEM_INSTRUCTION,
             input=pregunta,
-            store=False
+            store=False,                 # esto hace que no recuerde lo anterior (no tenga memoroia)
+            generation_config={
+                "max_output_tokens": 1024
+            }
         )
 
         respuesta = interaction.output_text
