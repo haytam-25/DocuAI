@@ -37,6 +37,7 @@ Pregunta = Annotated[
 
 class AIRequest(BaseModel):
     pregunta:Pregunta
+    contexto:str | None = Field(default=None, max_length=10000)
 
 class AIResponse(BaseModel):
     respuesta:str
