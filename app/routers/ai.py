@@ -13,7 +13,11 @@ router=APIRouter(
 def ask_ai(peticion: AIRequest) ->AIResponse:
 
     try:
-        respuesta = generar_respuesta(peticion.pregunta,peticion.contexto)
+        respuesta = generar_respuesta(
+            pregunta=peticion.pregunta,
+            contexto=peticion.contexto
+        )
+        
         resultado = AIResponse(respuesta=respuesta,pregunta=peticion.pregunta)
         return resultado
     except ValueError as e:

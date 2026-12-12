@@ -28,8 +28,9 @@ def generar_respuesta(pregunta:str ,contexto:str | None = None) -> str:
                 indica claramente que no hay información suficiente en el contexto y no inventes datos.
             Contexto: {contexto}
             Pregunta: {pregunta}
-            """         
-        prompt = f"{pregunta}"
+            """
+        else:
+            prompt = f"{pregunta}"
 
         interaction=client.interactions.create(
             model=GEMINI_MODEL,
