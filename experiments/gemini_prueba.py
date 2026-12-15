@@ -1,13 +1,9 @@
 import os
 
 from dotenv import load_dotenv
+from app.config import GEMINI_API_KEY, GEMINI_MODEL
 
-load_dotenv()
-
-apikey= os.getenv("GEMINI_API_KEY")
-model_ai=os.getenv("GEMINI_MODEL")
-
-if not apikey or not model_ai:
+if not GEMINI_API_KEY or not GEMINI_MODEL:
     raise ValueError("No existe")
 else:
     print("APIKEY Y MODELO CARGADOS")
@@ -17,7 +13,7 @@ else:
 
 from google import genai
 
-client= genai.Client(api_key=apikey)
+client= genai.Client(api_key=GEMINI_API_KEY)
 
 prompt=""
 
@@ -29,7 +25,7 @@ while prompt.strip().lower()!="salir":
         break
 
     interaccion= client.interactions.create(
-        model=model_ai,
+        model=GEMINI_MODEL,
         input=prompt
     )
 
