@@ -42,3 +42,9 @@ class AIRequest(BaseModel):
 class AIResponse(BaseModel):
     respuesta:str
     pregunta:str
+
+
+class PaginaDocumento(BaseModel):
+    documento: str = Field(min_length=1)
+    pagina:int = Field(min=1)
+    texto:str =Field(min_length=1)
