@@ -46,5 +46,5 @@ class AIResponse(BaseModel):
 
 class PaginaDocumento(BaseModel):
     documento: str = Field(min_length=1)
-    pagina:int = Field(min=1)
+    pagina:int = Field(ge=1)
     texto:str =Field(min_length=1)
