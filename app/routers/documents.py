@@ -2,8 +2,9 @@ from app.config import MAX_FILE_SIZE
 from app.services.documents import (listar_documento,leer_documento,crear_documento_service,
                            guardar_archivo_service,ArchivoDemasiadoGrandeError,
                            ExtensionNoPermitidaError)
+from app.services.pdf import extraer_texto_pdf,PdfNoProcesableError,PdfReadError
 
-from app.schemas import DocumentCreate, DocumentResponse, DocumentUploadResponse
+from app.schemas import DocumentCreate, DocumentResponse, DocumentUploadResponse, PaginaDocumento
 
 from fastapi import FastAPI,HTTPException,status,UploadFile,File
 
@@ -143,4 +144,29 @@ async def subir_archivos(archivo: UploadFile = File(...)):
         raise HTTPException(
             status_code=500,
             detail="Error interno al guardar"
+        )
+
+@router.get("/{nombre}/pages", response_model=list[PaginaDocumento])
+def leer_pdf_paginas(nombre:str):
+    try:
+        return extraer_texto_pdf(nombre) 
+    except ValueError as e:
+        raise HTTPException(
+            status_code=400,
+            detail=str(e)
+        ) from e
+    except FileNotFoundError as e:
+        raise HTTPException(
+            status_code=404,
+            detail=str(e)
+        ) from e
+    except (PdfNoProcesableError,PdfReadError) as e:
+        raise HTTPException(
+            status_code=422,
+            detail=str(e)
+        )
+    except OSError as e:
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
         )

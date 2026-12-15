@@ -3,6 +3,9 @@ from pypdf.errors import PdfReadError
 from app.services.documents import validar_ruta_documento
 from app.schemas import PaginaDocumento
 
+class PdfNoProcesableError(Exception):
+    """El PDF existe pero no se puede extraer su texto (cifrado o sin texto)."""
+
 def extraer_texto_pdf(nombre: str) -> list[PaginaDocumento]:
     try:
 
@@ -14,7 +17,7 @@ def extraer_texto_pdf(nombre: str) -> list[PaginaDocumento]:
         objeto_pdf=PdfReader(ruta)
 
         if objeto_pdf.is_encrypted:
-            raise ValueError("PDF encriptado")
+            raise PdfNoProcesableError("PDF encriptado")
         
         num_paginas=len(objeto_pdf.pages)
         lista_paginas_texto=[]
@@ -29,11 +32,11 @@ def extraer_texto_pdf(nombre: str) -> list[PaginaDocumento]:
                     pagina=num_pagina,
                     texto=texto
                 )
-                
+
                 lista_paginas_texto.append(pagina)
 
         if not lista_paginas_texto:
-            raise ValueError("PDF vacio")
+            raise PdfNoProcesableError("PDF vacio")
         
         return lista_paginas_texto
 
