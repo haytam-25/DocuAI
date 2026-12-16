@@ -51,7 +51,7 @@ class PaginaDocumento(BaseModel):
 
 
 class Chunk (BaseModel):
-    documento:str
-    pagina:int
+    documento:str = Field(min_length=1)
+    pagina:int = Field(ge=1)
     chunk_id:str
-    texto:str
+    texto:str =Field(min_length=1)

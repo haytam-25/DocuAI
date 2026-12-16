@@ -45,6 +45,6 @@ def extraer_texto_pdf(nombre: str) -> list[PaginaDocumento]:
     except PermissionError as e:
         raise PermissionError("No tienes permisos para acceder al archivo") from e
     except PdfReadError as e:
-        raise PdfReadError("PDF corrupto no se pudo interpretar") from e
+        raise PdfNoProcesableError("PDF corrupto no se pudo interpretar") from e
     except OSError as e:
         raise OSError("Error interno al leer el pdf") from e
