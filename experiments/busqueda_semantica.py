@@ -58,8 +58,10 @@ def buscar_semanticamente(
     k: int = 2
 ) -> list[dict]:
 
-    if k<=0:
+    if type(k) is not int or k <= 0:
          raise ValueError("K no puede ser menor a 1")
+    if not pregunta.strip():
+         raise ValueError("La pregunta no puede estar vacia")
     if not documentos:
          return []
 
