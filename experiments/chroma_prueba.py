@@ -67,7 +67,7 @@ def consultar_datos()->None:
 
     con_norte= similitud_coseno(vector_prueba,[0.0,10.0])
 
-    print(f"SIMILITUD CON NORTE: {con_norte} \n DISTANCIA SIMILIUD -1: {con_norte-1}")
+    print(f"SIMILITUD CON NORTE: {con_norte} \n DISTANCIA SIMILIUD (coseno-1): {1-con_norte}")
 
     # print("INTENTO DE INSERTAR CON ADD: ")
 
