@@ -1,6 +1,6 @@
-from app.schemas import Chunk
 from google import genai
 from app.config import GEMINI_API_KEY, GEMINI_EMBEDDING_MODEL
+from experiments.datos_prueba import chunks_de_prueba
 from experiments.similitud import similitud_coseno
 
 cliente=genai.Client(api_key=GEMINI_API_KEY)
@@ -9,10 +9,8 @@ cliente=genai.Client(api_key=GEMINI_API_KEY)
 
 def main()->None:
      
-    DOCKER=Chunk(documento="Docker",pagina=1,chunk_id="docker-chunk",texto="Los contenedores de Docker separan los procesos de cada aplicación.")
-    JAVA=Chunk(documento="Java",pagina=1,chunk_id="java-chunk",texto="La JVM ejecuta el bytecode de Java.")
-    LINUX=Chunk(documento="Linux", pagina=1, chunk_id="linux-chunk", texto="El kernel de Linux gestiona la memoria y los procesos.")
-    listaChunks=[DOCKER,JAVA,LINUX]
+    
+    listaChunks=chunks_de_prueba()
 
     lista_vectores=[]
 
