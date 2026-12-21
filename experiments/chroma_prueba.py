@@ -13,13 +13,15 @@ def cargar_datos()->None:
         path=str(BASE_DIR/"chroma_data")
     )
 
-    coleccion=cliente.create_collection(
+    coleccion=cliente.get_or_create_collection(
         name="prueba_vectores_2d",
         embedding_function=None,
         configuration={
             "hnsw": {"space": "cosine"}
         }
     )
+    
+    print(f"Numero registros: {coleccion.count()}")
 
     coleccion.add(
         ids=["este","norte","oeste"],
@@ -67,7 +69,7 @@ def consultar_datos()->None:
 
     con_norte= similitud_coseno(vector_prueba,[0.0,10.0])
 
-    print(f"SIMILITUD CON NORTE: {con_norte} \n DISTANCIA SIMILIUD (coseno-1): {1-con_norte}")
+    print(f"SIMILITUD CON NORTE: {con_norte} \n DISTANCIA SIMILIUD (1-similitud): {1-con_norte}")
 
     # print("INTENTO DE INSERTAR CON ADD: ")
 
@@ -77,6 +79,8 @@ def consultar_datos()->None:
     #     documents=["Hacia el este"],
     #     metadatas=[{"documento": "mapa.pdf", "pagina": 1}]
     # )
+    
+    # print(coleccion_existente.get(ids=["este"], include=["documents", "metadatas","embeddings"]))
     
     # print(f"Numero registros: {coleccion_existente.count()}")
 
