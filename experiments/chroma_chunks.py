@@ -64,14 +64,17 @@ def obtener_coleccion():
         }, 
         metadata=metadatos
     )
-    if coleccion.configuration["hnsw"]["space"] != "cosine":
-        raise ValueError("La colección no usa la metrica cosine")
 
-    if coleccion.metadata != metadatos:
-        raise ValueError(f"Metadatos incompatibles: {coleccion.metadata}")
+    validar_coleccion(coleccion)
 
     return coleccion
 
+def validar_coleccion(coleccion) -> None:
+    metadatos={"modelo": "simulado", "dimension": 3, "version": "v1"}
+    if coleccion.configuration["hnsw"]["space"] != "cosine":
+        raise ValueError("La coleccion no usa la metrica cosine")
+    if coleccion.metadata != metadatos:
+        raise ValueError("La coleccion no usa los metadatos correctos")
 
 def guardar_chunks(
     coleccion,
@@ -98,16 +101,45 @@ def guardar_chunks(
         metadatas=metadatos
     )
 
-def recuperar_chunks(coleccion) -> None:
+def recuperar_chunks(coleccion, chunks:list[Chunk]) -> None:
 
-    print(f"Numero registros: {coleccion.count()}")
+    print(f"REGISTROS ALMACENADOS: {coleccion.count()}")
 
-    print("REGISTROS: ")
-    print(coleccion.get(ids=["docker-chunk", "java-chunk", "linux-chunk"], include=["documents", "metadatas","embeddings"]))
+    textos_originales = {}
 
-    print(f"Metadata coleccion: {coleccion.metadata}")
+    for chunk in chunks:
+        textos_originales[chunk.chunk_id] = chunk.texto
 
-    print(f"Configuracion coleccion: {coleccion.configuration}")
+    resultados = coleccion.get(
+        ids=list(textos_originales.keys()),
+        include=["documents", "metadatas", "embeddings"]
+    )
+
+    ids_esperados = set(textos_originales.keys())
+    ids_recibidos = set(resultados["ids"])
+
+    ids_faltantes = ids_esperados - ids_recibidos
+
+    if ids_faltantes:
+        raise ValueError(
+            f"Faltan los siguientes chunks: {ids_faltantes}"
+        )
+
+    for id_chunk, texto, metadato, vector in zip(
+        resultados["ids"],
+        resultados["documents"],
+        resultados["metadatas"],
+        resultados["embeddings"],
+    ):
+        if texto != textos_originales[id_chunk]:
+            raise ValueError(
+                f"El texto de {id_chunk} no coincide con el original"
+            )
+
+        print(
+            f"{id_chunk:<12} | {metadato['documento']:<6} | "
+            f"Página {metadato['pagina']} | {vector.tolist()}"
+        )
 
 
 def main()->None:
@@ -115,8 +147,9 @@ def main()->None:
     chunks=chunks_de_prueba()
     
     if CARGAR:
-        elementos = preparar_documentos(chunks, generar_embedding_simulado)
         coleccion=obtener_coleccion()
+
+        elementos = preparar_documentos(chunks, generar_embedding_simulado)
         
         print(f"REGISTROS ANTES: {coleccion.count()}")
         guardar_chunks(coleccion, elementos)
@@ -126,38 +159,16 @@ def main()->None:
         print("")
         print(f"Embeddings de documentos: {llamadas['documentos']}")
         print(f"Embeddings de preguntas: {llamadas['preguntas']}")
-        
+
     else:
         coleccion=cliente.get_collection(
             name="docuai_chunks_simulados",
             embedding_function=None,
         )
-        if coleccion.configuration["hnsw"]["space"] != "cosine":
-                raise ValueError("La colección no usa la metrica cosine")
-        print(f"REGISTROS ALMACENADOS: {coleccion.count()}")
-        print("")
+        
+        validar_coleccion(coleccion)
 
-        resultados=coleccion.get(ids=["docker-chunk", "java-chunk", "linux-chunk"],
-                                include=["documents", "metadatas","embeddings"]
-        )
-
-        textos_originales = {}
-        for chunk in chunks:
-            textos_originales[chunk.chunk_id] = chunk.texto
-
-        for id_chunk, texto, metadato, vector in zip(
-            resultados["ids"],
-            resultados["documents"],
-            resultados["metadatas"],
-            resultados["embeddings"],
-        ):
-            if texto != textos_originales[id_chunk]:
-                raise ValueError(f"El texto de {id_chunk} no coincide con el original")
-
-            print(
-                f"{id_chunk:<12} | {metadato['documento']:<6} | "
-                f"Página {metadato['pagina']} | {vector.tolist()}"
-            )
+        recuperar_chunks(coleccion,chunks)
         
         print("") 
 
