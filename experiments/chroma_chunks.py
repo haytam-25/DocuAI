@@ -1,9 +1,11 @@
+import math
 from pathlib import Path
 
 import chromadb
 
 from app.schemas import Chunk
 from experiments.datos_prueba import chunks_de_prueba
+from experiments.similitud import similitud_coseno
 BASE_DIR=Path(__file__).resolve().parent.parent
 
 cliente= chromadb.PersistentClient(
@@ -24,11 +26,11 @@ def generar_embedding_simulado(
 
     texto = texto.lower()
 
-    if "docker" in texto:
+    if "docker" in texto.lower():
         return [1.0, 0.0, 0.0]
-    if "java" in texto:
+    if "java" in texto.lower():
         return [0.0, 1.0, 0.0]
-    if "linux" in texto:
+    if "linux" in texto.lower():
         return [0.0, 0.0, 1.0]
 
     raise ValueError(f"No hay embedding simulado para: {texto}")
@@ -101,14 +103,19 @@ def guardar_chunks(
         metadatas=metadatos
     )
 
-def recuperar_chunks(coleccion, chunks:list[Chunk]) -> None:
+def recuperar_chunks(coleccion) -> list[dict]:
 
+    chunks=chunks_de_prueba()
+    lista_chunks_dict=[]
+    validar_coleccion(coleccion)
+    
     print(f"REGISTROS ALMACENADOS: {coleccion.count()}")
 
     textos_originales = {}
 
     for chunk in chunks:
         textos_originales[chunk.chunk_id] = chunk.texto
+
 
     resultados = coleccion.get(
         ids=list(textos_originales.keys()),
@@ -135,11 +142,109 @@ def recuperar_chunks(coleccion, chunks:list[Chunk]) -> None:
             raise ValueError(
                 f"El texto de {id_chunk} no coincide con el original"
             )
+        vector_lista=vector.tolist()
 
         print(
             f"{id_chunk:<12} | {metadato['documento']:<6} | "
-            f"Página {metadato['pagina']} | {vector.tolist()}"
+            f"Página {metadato['pagina']} | {vector_lista}"
         )
+        objeto_chunk=Chunk(documento=metadato['documento'],pagina=metadato['pagina'],chunk_id=id_chunk,texto=texto)
+    
+        objeto_final={
+            "chunk": objeto_chunk,
+            "embedding": vector_lista
+        }
+
+        lista_chunks_dict.append(objeto_final)
+
+    return lista_chunks_dict
+
+
+def buscar_en_memoria(
+    vector_pregunta: list[float],
+    documentos: list[dict],
+    k: int  
+) -> list[dict]:
+    
+    if not isinstance(vector_pregunta, list) or not all(isinstance(x,float) for x in vector_pregunta):
+        raise ValueError("Vector pregunta no es el tipo de dato esperado")
+
+    if type(k) is not int or k <= 0:
+         raise ValueError("K no puede ser menor a 1")
+        
+    if not documentos:
+        return []
+    
+    soluciones=[]
+
+    for documento in documentos:
+        embedding_doc=documento["embedding"]
+        chunk_objeto=documento["chunk"]
+
+        puntuacion=similitud_coseno(embedding_doc,vector_pregunta)
+
+        resultado={
+            "chunk_id": chunk_objeto.chunk_id,
+            "documento": chunk_objeto.documento,
+            "pagina": chunk_objeto.pagina,
+            "texto": chunk_objeto.texto,
+            "puntuacion": puntuacion
+        }
+
+        soluciones.append(resultado)
+
+    soluciones_ordenadas=sorted(
+            soluciones,
+            key=lambda solucion: solucion["puntuacion"],
+            reverse=True
+    )
+
+    return soluciones_ordenadas[:k]
+
+def buscar_en_chroma(
+    coleccion,
+    vector_pregunta: list[float],
+    k: int
+) -> list[dict]:
+
+    validar_coleccion(coleccion)
+
+    if not isinstance(vector_pregunta, list) or not all(isinstance(x,float) for x in vector_pregunta):
+        raise ValueError("Vector pregunta no es el tipo de dato esperado")
+
+
+    if type(k) is not int or k <= 0:
+        raise ValueError("K no puede ser menor a 1")
+
+    
+    print("")
+
+    resultados = coleccion.query(
+        query_embeddings=[vector_pregunta],
+        n_results=k,
+        include=["documents", "metadatas", "distances"],
+    )
+
+    solucion=[]
+
+    for id, texto, metadato, distancia in zip(
+            resultados["ids"][0],
+            resultados["documents"][0],
+            resultados["metadatas"][0],
+            resultados["distances"][0],
+    ):
+        objeto_chunk={
+            "chunk_id": id,
+            "documento": metadato['documento'],
+            "pagina": metadato['pagina'],
+            "texto": texto,
+            "distancia": distancia
+        }
+        solucion.append(objeto_chunk)
+
+        
+    return solucion 
+    
 
 
 def main()->None:
@@ -168,8 +273,44 @@ def main()->None:
         
         validar_coleccion(coleccion)
 
-        recuperar_chunks(coleccion,chunks)
+        #PLANTEAMOS PREGUNTA
+        k=3
+
+        lista_chunks=recuperar_chunks(coleccion)
+        pregunta = "¿Qué necesito para ejecutar código Java?"
+        vector_pregunta=generar_embedding_simulado(texto=pregunta,es_pregunta=True)
+
+        resultados_memoria = buscar_en_memoria(vector_pregunta, lista_chunks, k)
+        resultados_chroma = buscar_en_chroma(coleccion, vector_pregunta, k)
+
+        chroma_por_id = {}
+
+        for resultado in resultados_chroma:
+            chroma_por_id[resultado["chunk_id"]] = resultado
+
+        for memoria in resultados_memoria:
+            chunk_id = memoria["chunk_id"]
+
+            assert chunk_id in chroma_por_id
+
+            chroma = chroma_por_id[chunk_id]
+
+            assert memoria["documento"] == chroma["documento"]
+            assert memoria["pagina"] == chroma["pagina"]
+            assert memoria["texto"] == chroma["texto"]
+
+            similitud = memoria["puntuacion"]
+            distancia = chroma["distancia"]
+
+            assert math.isclose(similitud, 1 - distancia, abs_tol=1e-6)
+
+            print(
+                f"{memoria['documento']} | "
+                f"Similitud: {similitud} | "
+                f"Distancia: {distancia} | OK"
+            )
         
+
         print("") 
 
         print(f"Embeddings de documentos: {llamadas['documentos']}")
