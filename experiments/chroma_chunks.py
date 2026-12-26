@@ -257,7 +257,91 @@ def buscar_en_chroma(
 
         
     return solucion 
+
+def comparar_resultados(
+    referencia: list[dict],
+    resultados_chroma: list[dict],
+    k: int
+) -> None:
     
+    assert 1 <= k <= len(referencia)
+    assert len(resultados_chroma) == k
+
+    # comprobar orden
+    similitudes = [
+        resultado["puntuacion"]
+        for resultado in referencia
+    ]
+
+    distancias = [
+        resultado["distancia"]
+        for resultado in resultados_chroma
+    ]
+
+    assert similitudes == sorted(similitudes, reverse=True)
+    assert distancias == sorted(distancias)
+
+    # 3. Crear diccionario de referencia por ID
+    memoria_por_id = {
+        resultado["chunk_id"]: resultado
+        for resultado in referencia
+    }
+
+    # 4. Obtener identificadores de Chroma
+    ids_chroma = {
+        resultado["chunk_id"]
+        for resultado in resultados_chroma
+    }
+
+    # 5. Comprobar duplicados
+    assert len(memoria_por_id) == len(referencia)
+    assert len(ids_chroma) == k
+
+    # 6. Calcular el cutoff
+    corte = referencia[k - 1]["puntuacion"]
+
+    obligatorios = set()
+    empatados = set()
+
+    corte=referencia[k-1]["puntuacion"]
+
+    for resultado in referencia:
+        puntuacion=resultado["puntuacion"]
+        chunk_id=resultado["chunk_id"]
+
+        if math.isclose(puntuacion,corte, abs_tol=1e-6):
+            empatados.add(chunk_id)
+        elif puntuacion>corte:
+            obligatorios.add(chunk_id)
+
+    # 8. Comprobar los documentos recuperados
+    assert obligatorios.issubset(ids_chroma)
+    assert ids_chroma.issubset(obligatorios | empatados)
+
+    # 9. Comparar contenido y puntuaciones
+    for chroma in resultados_chroma:
+        chunk_id = chroma["chunk_id"]
+
+        memoria = memoria_por_id[chunk_id]
+
+        assert memoria["documento"] == chroma["documento"]
+        assert memoria["pagina"] == chroma["pagina"]
+        assert memoria["texto"] == chroma["texto"]
+
+        similitud = memoria["puntuacion"]
+        distancia = chroma["distancia"]
+
+        assert math.isclose(
+            similitud,
+            1 - distancia,
+            abs_tol=1e-6
+        )
+
+        print(
+            f"{memoria['documento']} | "
+            f"Similitud: {similitud} | "
+            f"Distancia: {distancia} | OK"
+        )
 
 
 def main()->None:
