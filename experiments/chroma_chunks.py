@@ -111,18 +111,18 @@ def recuperar_chunks(coleccion) -> list[dict]:
     
     print(f"REGISTROS ALMACENADOS: {coleccion.count()}")
 
-    textos_originales = {}
-
+    
+    chunks_originales = {}
+    
     for chunk in chunks:
-        textos_originales[chunk.chunk_id] = chunk.texto
-
+        chunks_originales[chunk.chunk_id] = chunk
 
     resultados = coleccion.get(
-        ids=list(textos_originales.keys()),
+        ids=list(chunks_originales.keys()),
         include=["documents", "metadatas", "embeddings"]
     )
 
-    ids_esperados = set(textos_originales.keys())
+    ids_esperados = set(chunks_originales.keys())
     ids_recibidos = set(resultados["ids"])
 
     ids_faltantes = ids_esperados - ids_recibidos
@@ -132,15 +132,26 @@ def recuperar_chunks(coleccion) -> list[dict]:
             f"Faltan los siguientes chunks: {ids_faltantes}"
         )
 
+    original = chunks_originales[id_chunk]
+
     for id_chunk, texto, metadato, vector in zip(
         resultados["ids"],
         resultados["documents"],
         resultados["metadatas"],
         resultados["embeddings"],
     ):
-        if texto != textos_originales[id_chunk]:
+        if texto != original.texto:
             raise ValueError(
                 f"El texto de {id_chunk} no coincide con el original"
+            )
+        if metadato["documento"] != original.documento:
+            raise ValueError(
+                f"El documento de {id_chunk} no coincide con el original"
+            )
+
+        if metadato["pagina"] != original.pagina:
+            raise ValueError(
+                f"La página de {id_chunk} no coincide con la original"
             )
         vector_lista=vector.tolist()
 
@@ -221,6 +232,7 @@ def buscar_en_chroma(
 
     resultados = coleccion.query(
         query_embeddings=[vector_pregunta],
+        ids=["java-chunk", "linux-chunk", "docker-chunk"],
         n_results=k,
         include=["documents", "metadatas", "distances"],
     )
@@ -283,10 +295,46 @@ def main()->None:
         resultados_memoria = buscar_en_memoria(vector_pregunta, lista_chunks, k)
         resultados_chroma = buscar_en_chroma(coleccion, vector_pregunta, k)
 
+        # comprobar que sea java
+        assert resultados_memoria[0]["chunk_id"] == "java-chunk"
+        assert resultados_chroma[0]["chunk_id"] == "java-chunk"
+
+        # comprobar que salen en orden 
+        similitudes = [
+            resultado["puntuacion"]
+            for resultado in resultados_memoria
+        ]
+        assert similitudes == sorted(similitudes, reverse=True)
+
+        distancias = [
+            resultado["distancia"]
+            for resultado in resultados_chroma
+        ]
+        assert distancias == sorted(distancias)
+
+        # controlar duplicados
+        ids_memoria = [
+            resultado["chunk_id"]
+            for resultado in resultados_memoria
+        ]
+
+        ids_chroma = [
+            resultado["chunk_id"]
+            for resultado in resultados_chroma
+        ]
+
+        assert len(ids_memoria) == len(set(ids_memoria))
+        assert len(ids_chroma) == len(set(ids_chroma))
+
+        assert set(ids_memoria) == set(ids_chroma)
+
+
         chroma_por_id = {}
 
         for resultado in resultados_chroma:
             chroma_por_id[resultado["chunk_id"]] = resultado
+
+        assert len(resultados_memoria) == len(resultados_chroma) == k
 
         for memoria in resultados_memoria:
             chunk_id = memoria["chunk_id"]
