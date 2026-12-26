@@ -132,7 +132,6 @@ def recuperar_chunks(coleccion) -> list[dict]:
             f"Faltan los siguientes chunks: {ids_faltantes}"
         )
 
-    original = chunks_originales[id_chunk]
 
     for id_chunk, texto, metadato, vector in zip(
         resultados["ids"],
@@ -140,6 +139,8 @@ def recuperar_chunks(coleccion) -> list[dict]:
         resultados["metadatas"],
         resultados["embeddings"],
     ):
+        original = chunks_originales[id_chunk]
+
         if texto != original.texto:
             raise ValueError(
                 f"El texto de {id_chunk} no coincide con el original"
