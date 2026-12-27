@@ -1,12 +1,22 @@
+from functools import cache
+
 from google import genai
 from app.config import GEMINI_API_KEY, GEMINI_EMBEDDING_MODEL
+
+@cache
+def obtener_cliente():
+    return genai.Client(api_key=GEMINI_API_KEY)
 
 def generar_embedding(
     texto: str,
     es_pregunta: bool = False
 ) -> list[float]:
+
+    if not texto.strip():
+        raise ValueError("El texto no puede estar vacío")
+
     
-    cliente=genai.Client(api_key=GEMINI_API_KEY)
+    cliente=obtener_cliente()
     
     if es_pregunta:
         content=f"task: question answering | query: {texto}"

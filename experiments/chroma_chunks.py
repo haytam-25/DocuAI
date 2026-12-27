@@ -16,13 +16,14 @@ llamadas = {"documentos": 0, "preguntas": 0}
 
 def generar_embedding_simulado(
     texto: str,
-    es_pregunta: bool = False
+    es_pregunta: bool = False,
+    llamadass=llamadas
 ) -> list[float]:
 
     if es_pregunta:
-        llamadas["preguntas"] += 1
+        llamadass["preguntas"] += 1
     else:
-        llamadas["documentos"] += 1
+        llamadass["documentos"] += 1
 
     texto = texto.lower()
 
