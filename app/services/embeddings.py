@@ -1,9 +1,6 @@
 from google import genai
 from app.config import GEMINI_API_KEY, GEMINI_EMBEDDING_MODEL
 
-
-
-
 def generar_embedding(
     texto: str,
     es_pregunta: bool = False
