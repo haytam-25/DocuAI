@@ -167,7 +167,14 @@ def buscar_semanticamente(
 
     return solucion
 
+def eliminar_chunks_documento(
+    nombre: str,
+    coleccion
+) -> None:
 
+    coleccion.delete(
+        where={"documento": nombre}
+    )
 
     
     
